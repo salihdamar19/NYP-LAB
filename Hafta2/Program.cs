@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Immutable;
+using System.Diagnostics.Tracing;
 using System.Reflection.Emit;
 using System.Security.Cryptography.X509Certificates;
 /*
@@ -8,12 +9,6 @@ using System.Security.Cryptography.X509Certificates;
     Ogrenci No. 1306250046,
     NYP LAB 2.Hafta Odevi
 */
-enum CihazTuru
-{
-    Lamba,
-    Klima,
-    GuvenlikSistemi
-}
 
 interface IAyarlanabilir
 {
@@ -54,11 +49,11 @@ abstract class Cihaz
         Console.Write($"Durum: ");
         if (AcikMi)
         {
-            Console.Write("Acik\n\n");
+            Console.WriteLine("Acik");
         }
         else
         {
-            Console.Write("Kapali\n\n");
+            Console.WriteLine("Kapali");
         }
 
     }
@@ -81,7 +76,7 @@ class Lamba: Cihaz, IAyarlanabilir
             }
             else
             {
-                Console.WriteLine("Girilen parlaklik degeri 0-100 arasinda olmali.");
+                Console.WriteLine("Girilen parlaklik degeri 1-100 arasinda olmali.");
             }
         }
         else
@@ -93,7 +88,7 @@ class Lamba: Cihaz, IAyarlanabilir
     public override void BilgileriGoster()
     {
         base.BilgileriGoster();
-        Console.WriteLine($"Parlaklik: {Parlaklik}");
+        Console.WriteLine($"Parlaklik: {Parlaklik}\n\n");
     }
 
 }
@@ -126,7 +121,7 @@ class Klima: Cihaz, IAyarlanabilir
     public override void BilgileriGoster()
     {
         base.BilgileriGoster();
-        Console.WriteLine($"Hedef Sicaklik: {HedefSicaklik}");
+        Console.WriteLine($"Hedef Sicaklik: {HedefSicaklik}\n\n");
     }
 }
 
@@ -136,6 +131,7 @@ class GuvenlikSistemi: Cihaz
     public override void BilgileriGoster()
     {
         base.BilgileriGoster();
+        Console.WriteLine("\n");
     }
 }
 
@@ -165,7 +161,12 @@ class Program
             Console.WriteLine("4.Cihaz Kapat");
             Console.WriteLine("5.Ayarla");
 
-            userChoice = int.Parse(Console.ReadLine());
+            if(!int.TryParse(Console.ReadLine(), out int girdi))
+            {
+                Console.WriteLine("Gecersiz secim, lutfen sayi giriniz: ");
+                continue;
+            }
+            userChoice = girdi;
             switch (userChoice)
             {
                 case 0:
@@ -180,8 +181,6 @@ class Program
                 case 2:
                     int kimlik;
                     string ad;
-                    //Derleyici tur degiskeninin tanimsiz kalabilecegini dusunerek hata verdiginden baslangic degeri verdim.
-
 
                     bool kimlikGecerliMi;
                     do
@@ -189,13 +188,10 @@ class Program
                         kimlikGecerliMi = true;
                         Console.Write("Cihaz Kimligi(sayi): ");
                         kimlik = int.Parse(Console.ReadLine());
-                        foreach (var cihaz in AkilliEv)
+                        if(cihazBul(AkilliEv, kimlik) != null)
                         {
-                            if(kimlik == cihaz.Kimlik)
-                            {
-                                Console.WriteLine("Ayni kimlikte iki cihaz olamaz.");
-                                kimlikGecerliMi = false;
-                            }
+                            Console.WriteLine("Ayni kimlikte iki cihaz olamaz.");
+                            kimlikGecerliMi = false;
                         }
                     }while(!kimlikGecerliMi);
                     Console.Write("Cihaz Adi: ");
@@ -208,9 +204,9 @@ class Program
                         int cihazTur = int.Parse(Console.ReadLine());
                         switch (cihazTur)
                         {
-                            case 0: c = new Lamba(kimlik, ad);break;
-                            case 1: c = new Klima(kimlik, ad); break;
-                            case 2: c= new GuvenlikSistemi(kimlik, ad);break;
+                            case 0: c = new Lamba(kimlik, ad);turGecerliMi=true;break;
+                            case 1: c = new Klima(kimlik, ad);turGecerliMi=true;break;
+                            case 2: c= new GuvenlikSistemi(kimlik, ad);turGecerliMi=true;break;
 
                             default:
                                 Console.WriteLine("Gecersiz Cihaz Turu");
@@ -234,16 +230,27 @@ class Program
                         cihaz.BilgileriGoster();
                     }
                     Console.WriteLine("Ayarlamak istediginiz cihazi seciniz(kimlik):");
-                    int secim = int.Parse(Console.ReadLine());
-                    foreach(var cihaz in AkilliEv)
+                    int ayarlaKimlik = int.Parse(Console.ReadLine());
+                    Cihaz bulunanCihaz = cihazBul(AkilliEv, ayarlaKimlik);
+                    if(bulunanCihaz != null)
                     {
-                        if(cihaz.Kimlik == secim)
+                        if(bulunanCihaz is IAyarlanabilir ayarlanabilir)
                         {
                             Console.WriteLine("Ayarlamak istediginiz degeri giriniz: ");
-                            decimal deger = int.Parse(Console.ReadLine());
-                            /**/
+                            decimal deger = decimal.Parse(Console.ReadLine());
+                            ayarlanabilir.Ayarla(deger);
+                        }
+                        else
+                        {
+                            Console.WriteLine("Bu cihaz ayarlanamaz.");
                         }
                     }
+                    else
+                    {
+                        Console.WriteLine("Cihaz bulunamadi.");
+                    }
+
+
                     break;
                 
                 default:
@@ -253,30 +260,39 @@ class Program
         }   
     }
 
+    static Cihaz cihazBul(List<Cihaz> AkilliEv, int arananID)
+    {
+        foreach(var cihaz in AkilliEv)
+        {
+            if(cihaz.Kimlik == arananID)
+            {
+                return cihaz;
+            }
+        }
+        return null;
+    }
+
     static void cihazBulAcKapa(List<Cihaz> AkilliEv ,bool acacakMiyiz)
     {
-        bool cihazVarMi = false;
         foreach (var cihaz in AkilliEv)
         {
             cihaz.BilgileriGoster();
         }
         Console.WriteLine("Acmak/Kapatmak istediginiz cihazin ID'sini giriniz: ");
         int AcKapaID = int.Parse(Console.ReadLine());
-        foreach (var cihaz in AkilliEv)
+        Cihaz c = cihazBul(AkilliEv, AcKapaID);
+        if (c != null)
         {
-            if(cihaz.Kimlik == AcKapaID)
-            {
-                cihazVarMi = true;
+
                 if (acacakMiyiz)
                 {
-                    cihaz.Ac();      
+                    c.Ac();
                 }else
                 {
-                    cihaz.Kapat();
+                    c.Kapat();
                 }
-            }
         }
-        if (!cihazVarMi)
+        else
         {
             Console.WriteLine("Cihaz Bulunamadi");
         }
