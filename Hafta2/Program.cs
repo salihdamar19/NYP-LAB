@@ -24,14 +24,12 @@ abstract class Cihaz
 {
     public int Kimlik{get; private set;}
     string Ad;
-    CihazTuru Tur;
     public bool AcikMi{get; private set;}
 
-    public Cihaz(int kimlik, string ad, CihazTuru tur)
+    public Cihaz(int kimlik, string ad)
     {
         Kimlik = kimlik;
         Ad = ad;
-        Tur = tur;
         AcikMi = false;
     }
     
@@ -52,7 +50,7 @@ abstract class Cihaz
     {
         Console.WriteLine($"Kimlik: {Kimlik}");
         Console.WriteLine($"Ad: {Ad}");
-        Console.WriteLine($"Cihaz Turu: {Tur}");
+        Console.WriteLine($"Cihaz Turu: {GetType().Name}");
         Console.Write($"Durum: ");
         if (AcikMi)
         {
@@ -69,7 +67,7 @@ abstract class Cihaz
 class Lamba: Cihaz, IAyarlanabilir
 {
     public decimal Parlaklik{get; private set;}
-    public Lamba(int kimlik, string ad): base(kimlik, ad, CihazTuru.Lamba)
+    public Lamba(int kimlik, string ad): base(kimlik, ad)
     {
         Parlaklik = 50;
     }
@@ -102,7 +100,7 @@ class Lamba: Cihaz, IAyarlanabilir
 class Klima: Cihaz, IAyarlanabilir
 {
     public decimal HedefSicaklik{get; private set;}
-    public Klima(int kimlik, string ad) : base(kimlik, ad, CihazTuru.Klima)
+    public Klima(int kimlik, string ad) : base(kimlik, ad)
     {
         HedefSicaklik = 24;
     }
@@ -134,7 +132,7 @@ class Klima: Cihaz, IAyarlanabilir
 
 class GuvenlikSistemi: Cihaz
 {
-    public GuvenlikSistemi(int kimlik, string ad) : base(kimlik, ad, CihazTuru.GuvenlikSistemi){}
+    public GuvenlikSistemi(int kimlik, string ad) : base(kimlik, ad){}
     public override void BilgileriGoster()
     {
         base.BilgileriGoster();
@@ -182,7 +180,6 @@ class Program
                 case 2:
                     int kimlik;
                     string ad;
-                    CihazTuru tur = CihazTuru.Lamba;
                     //Derleyici tur degiskeninin tanimsiz kalabilecegini dusunerek hata verdiginden baslangic degeri verdim.
 
 
@@ -204,31 +201,22 @@ class Program
                     Console.Write("Cihaz Adi: ");
                     ad = Console.ReadLine();
                     bool turGecerliMi = false;
+                    Cihaz c = null;
                     while (!turGecerliMi)
                     {
                         Console.Write("Cihaz Turu (0-Lamba, 1-Klima, 2-GuvenlikSistemi): ");
                         int cihazTur = int.Parse(Console.ReadLine());
                         switch (cihazTur)
                         {
-                            case 0:
-                                tur = CihazTuru.Lamba;
-                                turGecerliMi = true;
-                                break;
-                            case 1:
-                                tur = CihazTuru.Klima;
-                                turGecerliMi = true;
-                                break;
-                            case 2:
-                                tur = CihazTuru.GuvenlikSistemi;
-                                turGecerliMi = true;
-                                break;
+                            case 0: c = new Lamba(kimlik, ad);break;
+                            case 1: c = new Klima(kimlik, ad); break;
+                            case 2: c= new GuvenlikSistemi(kimlik, ad);break;
+
                             default:
                                 Console.WriteLine("Gecersiz Cihaz Turu");
                                 break;
                         }
                     }
-
-                    Cihaz c = new Cihaz(kimlik, ad, tur);
                     AkilliEv.Add(c);
                     break;
             
@@ -238,6 +226,24 @@ class Program
 
                 case 4:
                     cihazBulAcKapa(AkilliEv, false);
+                    break;
+
+                case 5:
+                    foreach(var cihaz in AkilliEv)
+                    {
+                        cihaz.BilgileriGoster();
+                    }
+                    Console.WriteLine("Ayarlamak istediginiz cihazi seciniz(kimlik):");
+                    int secim = int.Parse(Console.ReadLine());
+                    foreach(var cihaz in AkilliEv)
+                    {
+                        if(cihaz.Kimlik == secim)
+                        {
+                            Console.WriteLine("Ayarlamak istediginiz degeri giriniz: ");
+                            decimal deger = int.Parse(Console.ReadLine());
+                            /**/
+                        }
+                    }
                     break;
                 
                 default:
