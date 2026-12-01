@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Immutable;
 using System.Diagnostics.Tracing;
+using System.Net;
 using System.Reflection.Emit;
 using System.Security.Cryptography.X509Certificates;
 /*
@@ -179,15 +180,21 @@ class Program
                     break;
             
                 case 2:
-                    int kimlik;
+                    int kimlik = 0;
                     string ad;
 
                     bool kimlikGecerliMi;
                     do
                     {
                         kimlikGecerliMi = true;
-                        Console.Write("Cihaz Kimligi(sayi): ");
-                        kimlik = int.Parse(Console.ReadLine());
+                        Console.WriteLine("Cihaz Kimligi(sayi): ");
+                        if(!int.TryParse(Console.ReadLine(), out int kimlikGirdi))
+                        {
+                            Console.WriteLine("Gecersiz girdi, lutfen sayi giriniz.");
+                            kimlikGecerliMi = false;
+                            continue;
+                        }
+                        kimlik = kimlikGirdi;
                         if(cihazBul(AkilliEv, kimlik) != null)
                         {
                             Console.WriteLine("Ayni kimlikte iki cihaz olamaz.");
@@ -201,7 +208,14 @@ class Program
                     while (!turGecerliMi)
                     {
                         Console.Write("Cihaz Turu (0-Lamba, 1-Klima, 2-GuvenlikSistemi): ");
-                        int cihazTur = int.Parse(Console.ReadLine());
+                        if(!int.TryParse(Console.ReadLine(), out int turGirdi))
+                        {
+                            Console.WriteLine("Gecersiz girdi, lutfen sayi giriniz.");
+                            continue;
+                        }
+                        int cihazTur = turGirdi;
+                        
+
                         switch (cihazTur)
                         {
                             case 0: c = new Lamba(kimlik, ad);turGecerliMi=true;break;
@@ -230,14 +244,24 @@ class Program
                         cihaz.BilgileriGoster();
                     }
                     Console.WriteLine("Ayarlamak istediginiz cihazi seciniz(kimlik):");
-                    int ayarlaKimlik = int.Parse(Console.ReadLine());
+                    if(!int.TryParse(Console.ReadLine(), out int ayarlaGirdi))
+                    {
+                        Console.WriteLine("Gecersiz girdi, lutfen sayi giriniz.");
+                        continue;
+                    }
+                    int ayarlaKimlik = ayarlaGirdi;
                     Cihaz bulunanCihaz = cihazBul(AkilliEv, ayarlaKimlik);
                     if(bulunanCihaz != null)
                     {
                         if(bulunanCihaz is IAyarlanabilir ayarlanabilir)
                         {
                             Console.WriteLine("Ayarlamak istediginiz degeri giriniz: ");
-                            decimal deger = decimal.Parse(Console.ReadLine());
+                            if(!decimal.TryParse(Console.ReadLine(), out decimal degerGirdi))
+                            {
+                                Console.WriteLine("Gecersiz girdi, lutfen sayi giriniz.");
+                                continue;
+                            }
+                            decimal deger = degerGirdi;
                             ayarlanabilir.Ayarla(deger);
                         }
                         else
@@ -279,18 +303,23 @@ class Program
             cihaz.BilgileriGoster();
         }
         Console.WriteLine("Acmak/Kapatmak istediginiz cihazin ID'sini giriniz: ");
-        int AcKapaID = int.Parse(Console.ReadLine());
+        if(!int.TryParse(Console.ReadLine(), out int AcKapaIDGirdi))
+        {
+            Console.WriteLine("Gecersiz girdi, lutfen sayi giriniz.");
+            return;
+        }
+        int AcKapaID = AcKapaIDGirdi;
         Cihaz c = cihazBul(AkilliEv, AcKapaID);
         if (c != null)
         {
 
-                if (acacakMiyiz)
-                {
-                    c.Ac();
-                }else
-                {
-                    c.Kapat();
-                }
+            if (acacakMiyiz)
+            {
+                c.Ac();
+            }else
+            {
+                c.Kapat();
+            }
         }
         else
         {
