@@ -68,17 +68,17 @@ abstract class Cihaz
 
 class Lamba: Cihaz, IAyarlanabilir
 {
-    public decimal parlaklik{get; private set;}
+    public decimal Parlaklik{get; private set;}
     public Lamba(int kimlik, string ad): base(kimlik, ad, CihazTuru.Lamba)
     {
-        parlaklik = 50;
+        Parlaklik = 50;
     }
     public void Ayarla(decimal ayarla)
     {
         if (AcikMi == true)
         {
-            if(ayarla <= 100 && ayarla >= 0){
-                parlaklik = ayarla;
+            if(ayarla <= 100 && ayarla > 0){
+                Parlaklik = ayarla;
                 Console.WriteLine($"Parlaklik {ayarla} degerine ayarlaniyor.");
             }
             else
@@ -95,7 +95,7 @@ class Lamba: Cihaz, IAyarlanabilir
     public override void BilgileriGoster()
     {
         base.BilgileriGoster();
-        Console.WriteLine($"Parlaklik: {parlaklik}");
+        Console.WriteLine($"Parlaklik: {Parlaklik}");
     }
 
 }
@@ -104,7 +104,7 @@ class Klima: Cihaz, IAyarlanabilir
     public decimal HedefSicaklik{get; private set;}
     public Klima(int kimlik, string ad) : base(kimlik, ad, CihazTuru.Klima)
     {
-        HedefSicaklik = 16;
+        HedefSicaklik = 24;
     }
     public void Ayarla(decimal ayarla)
     {
@@ -134,9 +134,10 @@ class Klima: Cihaz, IAyarlanabilir
 
 class GuvenlikSistemi: Cihaz
 {
-    public GuvenlikSistemi(int kimlik, string ad) : base(kimlik, ad, CihazTuru.GuvenlikSistemi)
+    public GuvenlikSistemi(int kimlik, string ad) : base(kimlik, ad, CihazTuru.GuvenlikSistemi){}
+    public override void BilgileriGoster()
     {
-        
+        base.BilgileriGoster();
     }
 }
 
@@ -146,7 +147,7 @@ class Program
     static void Main()
     {
         int userChoice = 1;
-        List<Cihaz> AkilliEv = new List<Cihaz>(); 
+        List<Cihaz> AkilliEv = new List<Cihaz>();
 
         Lamba salonLamba = new Lamba(001, "Salon Lamba");
         Klima salonKlima = new Klima(002, "Salon Klima");
@@ -164,6 +165,7 @@ class Program
             Console.WriteLine("2.Cihaz Ekle");
             Console.WriteLine("3.Cihaz Ac");
             Console.WriteLine("4.Cihaz Kapat");
+            Console.WriteLine("5.Ayarla");
 
             userChoice = int.Parse(Console.ReadLine());
             switch (userChoice)
